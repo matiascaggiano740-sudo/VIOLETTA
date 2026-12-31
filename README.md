@@ -1,14 +1,11 @@
-# VIOLETTA Android — Jetpack Compose prototype
+# VIOLETTA Android APK
 
-Native Android source based on the complete Kotlin code provided in chat. Includes home navigation, sample products, product entry, payment-method configuration, cash-change calculation, sales, cash opening and method-level expected totals. Fiscal issuance is not implemented.
+Instalable Android prototype that embeds the recovered VIOLETTA web interface in a local WebView. The HTML, CSS and JavaScript are bundled at `app/src/main/assets/index.html`; no network permission or remote content is needed to render the UI. The app keeps the original plum/gold palette, dashboard, sale flow, inventory, cash close with denomination count, quick guides and help screens.
 
 ## Build
 
-Run `./gradlew assembleDebug` on a machine with JDK 17 and Android SDK platform 35/build tools 35.0.0 installed. The GitHub Actions workflow `.github/workflows/android-apk.yml` builds a debug APK on push to main/master or manually via `workflow_dispatch`, then uploads it as a 14-day workflow artifact.
+Run `./gradlew assembleDebug` on JDK 17 with Android SDK platform 35/build tools 35.0.0. GitHub Actions builds a debug APK on changes to the app and uploads the artifact.
 
-## Current limits
+## Limits
 
-- The provided implementation uses in-memory Compose state. Products, sales, payment methods and shift state are lost when the app process is closed.
-- The cash close screen shows expected method totals but has no manual reconciliation, denomination-based cash count or audit history.
-- No barcode camera scanning, online catalog, offline sync, support backend, ARCA fiscal integration, signed release, Play publication, or device QA.
-- Treat as a prototype only. Do not use it for commercial/tax operations until implemented and validated.
+This remains a demonstration prototype: products, sales, cash counts and shift data are in memory and are lost when the app is restarted. No ARCA issuance, camera/barcode scanner, external catalog, cloud sync, support channel, signed release, Play publication or physical-device QA is included. The fiscal option only marks a request as pending and does not issue or authorize an invoice. Do not use as production accounting/tax software.
