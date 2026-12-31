@@ -17,7 +17,7 @@ import androidx.webkit.WebViewClientCompat
 
 /**
  * Android shell for the VIOLETTA interface and workflows bundled in local assets.
- * No internet permission or remote page is required.
+ * UI and product workflows load from local assets. Internet is used only for the opt-in barcode reference lookup.
  */
 class MainActivity : ComponentActivity() {
     private var webView: WebView? = null
@@ -45,6 +45,36 @@ class MainActivity : ComponentActivity() {
             settings.allowContentAccess = false
             settings.javaScriptCanOpenWindowsAutomatically = false
             settings.setSupportMultipleWindows(false)
+            addJavascriptInterface(object {
+                @JavascriptInterface
+                fun scanBarcode() {
+                    runOnUiThread {
+                        val options = GmsBarcodeScannerOptions.Builder()
+                            .setBarcodeFormats(
+                                Barcode.FORMAT_EAN_13,
+                                Barcode.FORMAT_EAN_8,
+                                Barcode.FORMAT_UPC_A,
+                                Barcode.FORMAT_UPC_E,
+                                Barcode.FORMAT_CODE_128
+                            )
+                            .build()
+                        GmsBarcodeScanning.getClient(this@MainActivity, options).startScan()
+                            .addOnSuccessListener { barcode ->
+                                val value = barcode.rawValue
+                                webView?.evaluateJavascript(
+                                    "window.onViolettaBarcodeResult && window.onViolettaBarcodeResult(${JSONObject.quote(value)})",
+                                    null
+                                )
+                            }
+                            .addOnCanceledListener {
+                                webView?.evaluateJavascript("window.onViolettaBarcodeResult && window.onViolettaBarcodeResult(null)", null)
+                            }
+                            .addOnFailureListener {
+                                webView?.evaluateJavascript("window.onViolettaBarcodeResult && window.onViolettaBarcodeResult(null)", null)
+                            }
+                    }
+                }
+            }, "ViolettaScanner")
             webChromeClient = object : WebChromeClient() {
                 override fun onShowFileChooser(
                     webView: WebView?,
