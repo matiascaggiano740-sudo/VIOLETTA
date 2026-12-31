@@ -4,14 +4,16 @@ import android.annotation.SuppressLint
 import android.graphics.Color as AndroidColor
 import android.os.Bundle
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebView
-import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
+import androidx.webkit.WebViewAssetLoader
+import androidx.webkit.WebViewClientCompat
 
 /**
- * Offline APK shell for the approved VIOLETTA web prototype.
- * The HTML/CSS/JS are bundled in assets, so the screen works without a network connection.
+ * Android shell for the VIOLETTA interface and workflows bundled in local assets.
+ * No internet permission or remote page is required.
  */
 class MainActivity : ComponentActivity() {
     private var webView: WebView? = null
@@ -22,23 +24,29 @@ class MainActivity : ComponentActivity() {
         window.statusBarColor = AndroidColor.rgb(33, 21, 46)
         window.navigationBarColor = AndroidColor.rgb(23, 19, 27)
 
+        val assetLoader = WebViewAssetLoader.Builder()
+            .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
+            .build()
         val view = WebView(this).apply {
             setBackgroundColor(AndroidColor.rgb(23, 19, 27))
             settings.javaScriptEnabled = true
-            settings.domStorageEnabled = false
-            settings.allowFileAccess = true
+            settings.domStorageEnabled = true
+            settings.allowFileAccess = false
             settings.allowContentAccess = false
-            settings.allowFileAccessFromFileURLs = false
-            settings.allowUniversalAccessFromFileURLs = false
             settings.javaScriptCanOpenWindowsAutomatically = false
             settings.setSupportMultipleWindows(false)
-            webViewClient = object : WebViewClient() {
+            webViewClient = object : WebViewClientCompat() {
+                override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
+                    return assetLoader.shouldInterceptRequest(request.url)
+                }
+
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-                    // Only the bundled local page is allowed; the APK does not navigate to remote sites.
-                    return request.url.scheme != "file" || !request.url.path.orEmpty().startsWith("/android_asset/")
+                    // The local app-assets origin is the only permitted page or navigation.
+                    return request.url.scheme != "https" || request.url.host != "appassets.androidplatform.net" ||
+                        request.url.path != "/assets/index.html"
                 }
             }
-            loadUrl("file:///android_asset/index.html")
+            loadUrl("https://appassets.androidplatform.net/assets/index.html")
         }
         webView = view
         setContentView(view)
@@ -46,11 +54,11 @@ class MainActivity : ComponentActivity() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 val page = webView ?: run { finish(); return }
-                page.evaluateJavascript(
+                    page.evaluateJavascript(
                     "(function(){var active=document.querySelector('.screen.active');" +
                         "if(active&&active.id!=='home'){document.querySelectorAll('.screen').forEach(function(s){s.classList.toggle('active',s.id==='home')});" +
-                        "document.querySelectorAll('.nav button').forEach(function(b){b.classList.toggle('selected',b.dataset.go==='home')});window.scrollTo(0,0);return 'home';}" +
-                        "return 'exit';})()"
+                        "document.querySelectorAll('.nav button').forEach(function(b){var on=b.dataset.go==='home';b.classList.toggle('selected',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});" +
+                        "window.scrollTo(0,0);return 'home';}return 'exit';})()"
                 ) { result ->
                     if (result?.contains("exit") == true) finish()
                 }
