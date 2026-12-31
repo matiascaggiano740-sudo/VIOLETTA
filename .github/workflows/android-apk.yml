@@ -32,6 +32,14 @@ jobs:
         run: chmod +x ./gradlew && ./gradlew assembleDebug --no-daemon --max-workers=2 --stacktrace
       - name: Run unit tests
         run: ./gradlew testDebugUnitTest --no-daemon --max-workers=2 --stacktrace
+      - name: Run navigation and UI flow tests on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: ./gradlew connectedDebugAndroidTest --no-daemon --max-workers=2 --stacktrace
       - name: Build Google Play bundle
         run: ./gradlew bundleRelease --no-daemon --max-workers=2 --stacktrace
       - name: Upload unsigned Play bundle
