@@ -11,8 +11,9 @@ android {
         applicationId 'com.example.violetta'
         minSdk 23
         targetSdk 28
-        versionCode 1
-        versionName '0.1.0'
+        versionCode 15
+        versionName '0.15.0'
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
@@ -20,6 +21,28 @@ android {
     }
     kotlinOptions { jvmTarget = '17' }
     buildFeatures { compose true }
+    testOptions { animationsDisabled true }
+    signingConfigs {
+        release {
+            def path = System.getenv('VIOLETTA_RELEASE_STORE')
+            if (path) {
+                storeFile file(path)
+                storePassword System.getenv('VIOLETTA_RELEASE_STORE_PASSWORD')
+                keyAlias System.getenv('VIOLETTA_RELEASE_KEY_ALIAS')
+                keyPassword System.getenv('VIOLETTA_RELEASE_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (System.getenv('VIOLETTA_RELEASE_STORE')) {
+                signingConfig signingConfigs.release
+            } else {
+                signingConfig signingConfigs.debug
+                versionNameSuffix '-preview'
+            }
+        }
+    }
 }
 
 dependencies {
@@ -30,4 +53,9 @@ dependencies {
     implementation 'androidx.compose.material3:material3'
     implementation 'androidx.webkit:webkit:1.12.1'
     debugImplementation 'androidx.compose.ui:ui-tooling'
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.6.1'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    androidTestImplementation 'androidx.test:rules:1.6.1'
 }

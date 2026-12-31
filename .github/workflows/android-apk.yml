@@ -30,6 +30,19 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
       - name: Build debug APK
         run: chmod +x ./gradlew && ./gradlew assembleDebug --no-daemon --max-workers=2 --stacktrace
+      - name: Run unit tests
+        run: ./gradlew testDebugUnitTest --no-daemon --max-workers=2 --stacktrace
+      - name: Build Google Play bundle
+        run: ./gradlew bundleRelease --no-daemon --max-workers=2 --stacktrace
+      - name: Upload unsigned Play bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: VIOLETTA-play-aab-unsigned
+          path: app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 14
+      # Instrumentation suite is committed for Android emulator/device runners;
+      # this hosted build job has no emulator configured, so it does not claim device QA.
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:

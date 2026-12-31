@@ -1,5 +1,15 @@
+# Gradle / Android Studio
 .gradle/
-build/
-local.properties
-*.iml
 .idea/
+local.properties
+/build/
+**/build/
+*.iml
+.DS_Store
+# Signing credentials: NEVER commit private release keystores or passwords
+*.jks
+*.keystore
+keystore.properties
+# Local SDK artifacts
+.cxx/
+.externalNativeBuild/

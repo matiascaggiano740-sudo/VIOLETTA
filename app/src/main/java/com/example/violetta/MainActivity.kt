@@ -37,6 +37,7 @@ class MainActivity : ComponentActivity() {
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
             .build()
         val view = WebView(this).apply {
+            importantForAutofill = android.view.View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
             setBackgroundColor(AndroidColor.rgb(23, 19, 27))
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
@@ -75,11 +76,13 @@ class MainActivity : ComponentActivity() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 val page = webView ?: run { finish(); return }
-                    page.evaluateJavascript(
-                    "(function(){var active=document.querySelector('.screen.active');" +
-                        "if(active&&active.id!=='home'){document.querySelectorAll('.screen').forEach(function(s){s.classList.toggle('active',s.id==='home')});" +
-                        "document.querySelectorAll('.nav button').forEach(function(b){var on=b.dataset.go==='home';b.classList.toggle('selected',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});" +
-                        "window.scrollTo(0,0);return 'home';}return 'exit';})()"
+                page.evaluateJavascript(
+                    "(function(){var d=document.getElementById('tutorialMenu');if(d&&!d.classList.contains('hidden')){d.classList.add('hidden');document.getElementById('tutorialToggle').setAttribute('aria-expanded','false');return 'menu';}" +
+                        "var m=document.querySelector('.modal-backdrop:not(.hidden)');if(m){m.classList.add('hidden');return 'modal';}" +
+                        "var active=document.querySelector('.screen.active');if(active&&active.id!=='home'){var target=localStorage.getItem('violetta.lastMain')||'home';" +
+                        "document.querySelectorAll('.screen').forEach(function(s){s.classList.toggle('active',s.id===target)});" +
+                        "document.querySelectorAll('.nav button').forEach(function(b){var on=b.dataset.go===target;b.classList.toggle('selected',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});" +
+                        "window.scrollTo(0,0);return target;}return 'exit';})()"
                 ) { result ->
                     if (result?.contains("exit") == true) finish()
                 }
@@ -88,6 +91,8 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        fileChooserCallback?.onReceiveValue(null)
+        fileChooserCallback = null
         webView?.apply {
             stopLoading()
             loadUrl("about:blank")
