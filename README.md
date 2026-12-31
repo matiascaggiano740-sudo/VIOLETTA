@@ -10,11 +10,11 @@ Aplicación Android de demostración: conserva flujos existentes de venta, produ
 - Tutorial desplegable encima de la pantalla actual: seis guías paso a paso e ilustraciones vectoriales propias.
 - Acceso Soporte a vista tipo chat. Solo crea borradores locales marcados “no enviado”; NO es un servicio en vivo.
 - Crear productos con validación de nombre/precio/stock/código; actualización manual del inventario de sesión.
-- Escaneo Android de EAN-13, EAN-8, UPC-A, UPC-E y Code 128 mediante Google Code Scanner; no se agrega permiso de cámara.
+- Escaneo Android de códigos de barras mediante Google Code Scanner; no se agrega permiso de cámara.
 - La app necesita un teléfono/dispositivo con Google Play services y conexión para descargar/usar el módulo de escaneo; si falta, queda disponible la carga manual.
 - Consulta informativa del código en Open Food Facts. El resultado no autocompleta ni guarda nombre, marca, contenido, stock o precio. Si no aparece o no hay conexión, permanece el código y se continúa con alta manual. El comercio carga nombre, stock y precio.
 - Consulta online requiere conexión a internet; Open Food Facts es una base pública colaborativa, no una búsqueda integral de toda la web, y puede no tener todos los productos.
-- Instrumentation cubre el flujo de resultados encontrados/no encontrados y el rechazo de autocompletar; la suite aún debe correr en un dispositivo/emulador disponible.
+- Instrumentation cubre el flujo de resultados encontrados/no encontrados, el rechazo del autocompletado y el registro/consulta local de un cierre; la suite aún debe correr en un dispositivo/emulador disponible.
 - Versión actual del proyecto: 0.16.0 (versionCode 16).
 - La configuración de permisos de red se usa solo para la consulta de producto por código; ARCA aún no está conectada.
 - Los cierres se guardan en el historial local del dispositivo y se pueden consultar desde Caja. El almacenamiento local no sincroniza a otros dispositivos ni ofrece copia en nube; se puede perder si se borran los datos o se desinstala la app.

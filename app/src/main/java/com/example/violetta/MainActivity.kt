@@ -15,7 +15,6 @@ import androidx.activity.OnBackPressedCallback
 import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewClientCompat
 import android.webkit.JavascriptInterface
-import com.google.android.gms.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import org.json.JSONObject
@@ -54,15 +53,8 @@ class MainActivity : ComponentActivity() {
                 @JavascriptInterface
                 fun scanBarcode() {
                     runOnUiThread {
-                        val options = GmsBarcodeScannerOptions.Builder()
-                            .setBarcodeFormats(
-                                Barcode.FORMAT_EAN_13,
-                                Barcode.FORMAT_EAN_8,
-                                Barcode.FORMAT_UPC_A,
-                                Barcode.FORMAT_UPC_E,
-                                Barcode.FORMAT_CODE_128
-                            )
-                            .build()
+                        // Leave formats unrestricted; Google Code Scanner detects supported barcode types.
+                        val options = GmsBarcodeScannerOptions.Builder().build()
                         GmsBarcodeScanning.getClient(this@MainActivity, options).startScan()
                             .addOnSuccessListener { barcode ->
                                 val value = barcode.rawValue
