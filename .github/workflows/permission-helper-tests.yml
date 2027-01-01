@@ -1,0 +1,41 @@
+name: VIOLETTA permission helper tests
+
+on:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'supabase/migrations/20270101008300_require_active_member_for_permission_helper.sql'
+      - 'tests/sql/permission-helper.sql'
+      - '.github/workflows/permission-helper-tests.yml'
+  pull_request:
+    paths:
+      - 'supabase/migrations/20270101008300_require_active_member_for_permission_helper.sql'
+      - 'tests/sql/permission-helper.sql'
+      - '.github/workflows/permission-helper-tests.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  permission-helper:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: violetta_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d violetta_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Test permission helper against disposable PostgreSQL
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d violetta_test -v ON_ERROR_STOP=1 -f tests/sql/permission-helper.sql
