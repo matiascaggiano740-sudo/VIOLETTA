@@ -2,7 +2,7 @@
 
 Aplicación Android VIOLETTA con interfaz local en WebView y acceso HTTPS a Supabase para autenticación y sincronización. Mantiene la identidad del proyecto existente.
 
-## Versión objetivo 0.19.0 (versionCode 23; soporte de la app)
+## Versión estable 0.20.0 (versionCode 24)
 
 - Identidad visual propia VIOLETTA, marca del encabezado, vector drawable de launcher y ventana de inicio.
 - Barra fija SVG con Inicio, Vender, Productos y Caja; el área segura se incorpora al padding inferior.
@@ -34,7 +34,7 @@ Aplicación Android VIOLETTA con interfaz local en WebView y acceso HTTPS a Supa
 
 - Package/applicationId conservado: `com.example.violetta`.
 - Las APK generadas por GitHub Actions ahora usan una clave de firma persistente guardada como secretos protegidos del repositorio. Desde la primera APK firmada con esta clave, las siguientes pueden instalarse como actualización con mismo applicationId, firma y versionCode creciente. Las APK anteriores (0.17.0/0.17.1) tenían firmas temporales distintas: la primera transición requiere desinstalar la anterior y puede borrar datos locales. No hacerlo sin respaldo. El nuevo APK debug solo actualiza una instalación previa si el certificado coincide; verificá el APK final. Para distribución directa estable hace falta un keystore release duradero y guardarlo en GitHub Secrets, nunca subirlo al repo. El workflow genera un AAB release de preview firmado con clave debug cuando no hay secretos: sirve para verificar la estructura, NO para subir a Google Play como release de producción. Para Play, configurá `VIOLETTA_RELEASE_STORE`, `VIOLETTA_RELEASE_STORE_PASSWORD`, `VIOLETTA_RELEASE_KEY_ALIAS` y `VIOLETTA_RELEASE_KEY_PASSWORD` con una clave apropiada, o activa Play App Signing y subí un AAB firmado con la upload key correspondiente. Nunca publicar desde esta build preview.
-- La versión objetivo siguiente es 0.20.0/versionCode 24; debe pasar CI antes de compartirla. Incrementar versionCode en cada release. Android solo actualiza sobre una instalación si coinciden package y certificado compatible.
+- La versión estable 0.20.0/versionCode 24 compiló CI. El parche 0.20.1/versionCode 25 corrige la bandeja de soporte; compilar CI antes de compartirlo. Incrementar versionCode en cada release. Android solo actualiza sobre una instalación si coinciden package y certificado compatible.
 - Google Play: compilar un AAB firmado con el keystore de Play/App Signing en una ficha de Play; este workflow genera APK debug para prueba, no publica en Play.
 - No descarga ni instala actualizaciones dentro de la app.
 
@@ -48,4 +48,4 @@ Aplicación Android VIOLETTA con interfaz local en WebView y acceso HTTPS a Supa
 - ARCA: integración oficial y credenciales del contribuyente/configuración fiscal. Aún no conectada; nunca se simula autorización.
 - Catálogo, stock, ventas y cierres se guardan por sucursal en la nube. Caja/turno en curso y algunos ajustes son locales al dispositivo; la app separa el estado de turno por sucursal. Verificar con varias cuentas/dispositivos antes de confiar en operación real.
 - Catálogo público de referencia no es completo ni está verificado para cada producto. La pantalla de venta conserva productos demo; no introducirlos como catálogo real.
-- Build objetivo del proyecto 0.20.0 debe pasar CI y generar APK/AAB. CI no ejecuta pruebas instrumentadas Android ni QA física de cámara.
+- Build estable 0.20.0 pasó CI; 0.20.1 debe pasar CI y generar APK/AAB antes de compartir. CI no ejecuta pruebas instrumentadas Android ni QA física de cámara.
