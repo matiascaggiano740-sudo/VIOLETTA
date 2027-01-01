@@ -2,7 +2,7 @@
 
 Aplicación Android de demostración: conserva flujos existentes de venta, productos, caja y ajustes; los cambios de interfaz se aplican sobre ellos, no son una maqueta separada. UI local integrada en `app/src/main/assets/index.html` y cargada por `WebViewAssetLoader` en el origen seguro `appassets.androidplatform.net` (sin INTERNET ni página remota).
 
-## Versión objetivo 0.16.2 (versionCode 18; build CI pendiente)
+## Versión objetivo 0.16.2 (versionCode 18; APK de CI generada)
 
 - Identidad visual propia VIOLETTA, marca del encabezado, vector drawable de launcher y ventana de inicio.
 - Barra fija SVG con Inicio, Vender, Productos y Caja; el área segura se incorpora al padding inferior.
@@ -23,6 +23,12 @@ Aplicación Android de demostración: conserva flujos existentes de venta, produ
 - Configuración conservada: comercio, logo, métodos/descuentos, arqueo, stock, tema y aviso de ARCA.
 - Modo tutorial y diálogo participan en el botón Atrás de Android.
 - `androidTest` de navegación/flujo en `app/src/androidTest/java/com/example/violetta/ViolettaNavigationTest.kt`.
+
+## Backend de VIOLETTA y pendientes
+
+- Proyecto Supabase propio: `wgpoehliposoaqtwzwor` (región São Paulo, `sa-east-1`). Faro está pausado temporalmente para respetar el límite free y se puede restaurar después.
+- Migraciones SQL en `supabase/migrations/`: comercios, membresías de owner/manager/employee, ventas comerciales y cierres, RLS por comercio y reglas de permisos. Tablas creadas con RLS habilitado; todavía no hay filas ni usuarios VIOLETTA.
+- La app aún no está conectada a Auth/Supabase: el historial sigue guardándose localmente y los perfiles aún no se pueden administrar desde la interfaz. Antes de usar con empleados hay que implementar login, vincular la sesión con el tenant, invitación/asignación segura de usuarios y sincronización de cierres/ventas; verificar reglas RLS con cuentas de prueba. No poner jamás la service-role key dentro del APK.
 
 ## Identidad, actualizaciones y firma
 
