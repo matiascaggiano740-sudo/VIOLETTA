@@ -34,6 +34,11 @@ android {
         }
     }
     buildTypes {
+        debug {
+            if (System.getenv('VIOLETTA_RELEASE_STORE')) {
+                signingConfig signingConfigs.release
+            }
+        }
         release {
             if (System.getenv('VIOLETTA_RELEASE_STORE')) {
                 signingConfig signingConfigs.release

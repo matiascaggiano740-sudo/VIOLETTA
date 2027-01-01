@@ -16,6 +16,11 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      VIOLETTA_RELEASE_STORE: ${{ github.workspace }}/violetta-signing.p12
+      VIOLETTA_RELEASE_STORE_PASSWORD: ${{ secrets.VIOLETTA_RELEASE_STORE_PASSWORD }}
+      VIOLETTA_RELEASE_KEY_ALIAS: ${{ secrets.VIOLETTA_RELEASE_KEY_ALIAS }}
+      VIOLETTA_RELEASE_KEY_PASSWORD: ${{ secrets.VIOLETTA_RELEASE_KEY_PASSWORD }}
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -24,24 +29,27 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Restore protected signing key
+        env:
+          SIGNING_STORE_BASE64: ${{ secrets.VIOLETTA_RELEASE_STORE_BASE64 }}
+        run: |
+          test -n "$SIGNING_STORE_BASE64"
+          printf '%s' "$SIGNING_STORE_BASE64" | base64 --decode > "$VIOLETTA_RELEASE_STORE"
+          chmod 600 "$VIOLETTA_RELEASE_STORE"
       - name: Configure preinstalled Android SDK
         run: |
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
-      - name: Build debug APK
-        run: chmod +x ./gradlew && ./gradlew assembleDebug --no-daemon --max-workers=2 --stacktrace
-      - name: Run unit tests
-        run: ./gradlew testDebugUnitTest --no-daemon --max-workers=2 --stacktrace
-      - name: Build Google Play bundle
-        run: ./gradlew bundleRelease --no-daemon --max-workers=2 --stacktrace
-      - name: Upload unsigned Play bundle
+      - name: Build signed APK and bundle
+        run: chmod +x ./gradlew && ./gradlew assembleDebug testDebugUnitTest bundleRelease --no-daemon --max-workers=2 --stacktrace
+      - name: Upload signed Play bundle
         uses: actions/upload-artifact@v4
         with:
-          name: VIOLETTA-play-aab-unsigned
+          name: VIOLETTA-play-aab-signed
           path: app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 14
-      - name: Upload APK artifact
+      - name: Upload signed APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: VIOLETTA-debug-apk
