@@ -1,0 +1,1 @@
+drop policy if exists merchant_permissions_owner_read on public.merchant_member_permissions; create policy merchant_permissions_owner_read on public.merchant_member_permissions for select to authenticated using(private.has_merchant_role(merchant_id,array['owner','manager']) or (user_id=(select auth.uid()) and private.has_merchant_role(merchant_id,array['employee'])));
