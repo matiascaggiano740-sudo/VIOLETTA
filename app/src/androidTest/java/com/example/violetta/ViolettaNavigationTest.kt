@@ -122,9 +122,10 @@ class ViolettaNavigationTest {
 
         evaluate("document.getElementById('supportOpen').click()")
         assertEquals("help", evaluate("document.querySelector('.screen.active').id"))
-        assertEquals("false", evaluate("document.getElementById('supportDialog').classList.contains('hidden')"))
-        evaluate("document.getElementById('supportDraftModal').value='consulta de prueba';document.getElementById('supportModalForm').dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}))")
-        assertEquals("true", evaluate("document.getElementById('supportForm').querySelector('button').textContent.includes('Enviar')"))
+        assertEquals("true", evaluate("document.getElementById('supportUserPanel').hidden===false"))
+        assertEquals("true", evaluate("document.getElementById('supportAdminPanel').hidden===true"))
+        assertEquals("true", evaluate("document.getElementById('supportNewConversation').textContent.includes('Nueva')"))
+        assertEquals("true", evaluate("document.getElementById('supportAdminClose').textContent.includes('Finalizar')"))
 
         evaluate("document.querySelector('[data-go=cash]').click()")
         assertEquals("true", evaluate("!!document.getElementById('viewCloseHistory')"))
