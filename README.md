@@ -2,7 +2,7 @@
 
 Aplicación Android VIOLETTA con interfaz local en WebView y acceso HTTPS a Supabase para autenticación y sincronización. Mantiene la identidad del proyecto existente.
 
-## Versión objetivo 0.17.0 (versionCode 19; build pendiente)
+## Versión objetivo 0.17.1 (versionCode 20; build pendiente)
 
 - Identidad visual propia VIOLETTA, marca del encabezado, vector drawable de launcher y ventana de inicio.
 - Barra fija SVG con Inicio, Vender, Productos y Caja; el área segura se incorpora al padding inferior.
@@ -15,13 +15,13 @@ Aplicación Android VIOLETTA con interfaz local en WebView y acceso HTTPS a Supa
 - Consulta informativa del código en Open Food Facts. El resultado no autocompleta ni guarda nombre, marca, contenido, stock o precio. Si no aparece o no hay conexión, permanece el código y se continúa con alta manual. El comercio carga nombre, stock y precio.
 - Consulta online requiere conexión a internet; Open Food Facts es una base pública colaborativa, no una búsqueda integral de toda la web, y puede no tener todos los productos.
 - Los tests de instrumentación cubren escaneo en Vender, alta manual desde código, consultas, tutorial, configuración y cierres; CI compila y corre tests unitarios, no instrumentación ni QA física.
-- Versión actual del proyecto: 0.17.0 (versionCode 19).
+- Versión actual del proyecto: 0.17.1 (versionCode 20).
 - La app usa Supabase Auth con sesión cifrada en Android Keystore, roles por comercio, invitaciones asociadas a correo, ventas comerciales y sincronización de cierres. Las invitaciones no envían correo desde la app; el usuario crea la cuenta y confirma email antes de entrar.
 - Los cierres se guardan localmente y, al iniciar sesión con encargado, se sincronizan con el proyecto VIOLETTA. Dueño y encargado consultan todos los cierres del comercio; el empleado ve los propios. La copia remota requiere internet y el proyecto gratuito puede pausarse por inactividad.
 - ARCA: se necesita integrar un servicio oficial de facturación, con certificado digital de producción, asociación del certificado al web service y autenticación/autorización WSAA; además hay que validar CUIT, punto de venta, tipos de comprobante, numeración, CAE y vencimiento. La clave privada/certificado no debe ir dentro del APK: hace falta backend HTTPS seguro para emitir y registrar respuestas; homologar antes de producción. Cada comercio debe autorizar la relación desde su Clave Fiscal. Esta app todavía no implementa ninguno de esos pasos ni conserva cierres.
 - Referencias oficiales: [WSAA de ARCA](https://www.arca.gob.ar/ws/documentacion/wsaa.asp), [certificados ARCA](https://www.arca.gob.ar/ws/documentacion/certificados.asp) y [ayuda de factura electrónica](https://www.arca.gob.ar/fe/ayuda/webservice.asp). Guía del [Google Code Scanner](https://developers.google.com/ml-kit/vision/barcode-scanning/code-scanner) y [Open Food Facts](https://world.openfoodfacts.org/).
 - Configuración conservada: comercio, logo, métodos/descuentos, arqueo, stock, tema y aviso de ARCA.
-- Modo tutorial y diálogo participan en el botón Atrás de Android.
+- Tutorial móvil compacto con selector de una guía y panel centrado, sin desplazamiento horizontal. Ajustes visibles para dueño/encargado autenticados; empleado solo conserva cuenta y equipo según rol.
 - `androidTest` de navegación/flujo en `app/src/androidTest/java/com/example/violetta/ViolettaNavigationTest.kt`.
 
 ## Backend de VIOLETTA y pendientes
@@ -34,7 +34,7 @@ Aplicación Android VIOLETTA con interfaz local en WebView y acceso HTTPS a Supa
 
 - Package/applicationId conservado: `com.example.violetta`.
 - Los APK debug recientes usan certificados variables; verificar la firma y no asumir actualización sobre una instalación anterior. El nuevo APK debug solo actualiza una instalación previa si el certificado coincide; verificá el APK final. Para distribución directa estable hace falta un keystore release duradero y guardarlo en GitHub Secrets, nunca subirlo al repo. El workflow genera un AAB release de preview firmado con clave debug cuando no hay secretos: sirve para verificar la estructura, NO para subir a Google Play como release de producción. Para Play, configurá `VIOLETTA_RELEASE_STORE`, `VIOLETTA_RELEASE_STORE_PASSWORD`, `VIOLETTA_RELEASE_KEY_ALIAS` y `VIOLETTA_RELEASE_KEY_PASSWORD` con una clave apropiada, o activa Play App Signing y subí un AAB firmado con la upload key correspondiente. Nunca publicar desde esta build preview.
-- Esta versión objetivo aumenta versionCode a 19. Para releases posteriores, incrementarlo en cada entrega. Android solo actualiza sobre una instalación si coinciden package y certificado compatible.
+- Esta versión objetivo aumenta versionCode a 20. Para releases posteriores, incrementarlo en cada entrega. Android solo actualiza sobre una instalación si coinciden package y certificado compatible.
 - Google Play: compilar un AAB firmado con el keystore de Play/App Signing en una ficha de Play; este workflow genera APK debug para prueba, no publica en Play.
 - No descarga ni instala actualizaciones dentro de la app.
 
@@ -48,4 +48,4 @@ Aplicación Android VIOLETTA con interfaz local en WebView y acceso HTTPS a Supa
 - ARCA: integración oficial y credenciales del contribuyente/configuración fiscal. Aún no conectada; nunca se simula autorización.
 - Persistencia comercial restante: productos y stock siguen siendo datos de demostración/en memoria; ajustes permanecen locales. Ventas autenticadas se registran en nube, pero aún no se descargan al catálogo en otros dispositivos.
 - Catálogo público de referencia no es completo ni está verificado para cada producto. La pantalla de venta conserva productos demo; no introducirlos como catálogo real.
-- Build del proyecto 0.17.0 debe pasar CI y generar APK/AAB. CI no ejecuta pruebas instrumentadas Android ni QA física de cámara.
+- Build del proyecto 0.17.1 debe pasar CI y generar APK/AAB. CI no ejecuta pruebas instrumentadas Android ni QA física de cámara.
