@@ -28,7 +28,7 @@ import org.json.JSONObject
 
 /**
  * Android shell for the VIOLETTA interface and workflows bundled in local assets.
- * UI and product workflows load from local assets. Internet is used only for the opt-in barcode reference lookup.
+ * UI and product workflows load from local assets. Internet is used for Supabase auth/sync and optional product barcode references.
  */
 class MainActivity : ComponentActivity() {
     private var webView: WebView? = null
@@ -102,26 +102,18 @@ class MainActivity : ComponentActivity() {
 
                 @JavascriptInterface
                 fun clearSession() { saveEncryptedSession(null) }
-
+            }, "ViolettaSecure")
+            addJavascriptInterface(object {
                 @JavascriptInterface
                 fun scanBarcode() {
                     runOnUiThread {
-                        // Leave formats unrestricted; Google Code Scanner detects supported barcode types.
                         val options = GmsBarcodeScannerOptions.Builder().build()
                         GmsBarcodeScanning.getClient(this@MainActivity, options).startScan()
                             .addOnSuccessListener { barcode ->
-                                val value = barcode.rawValue
-                                webView?.evaluateJavascript(
-                                    "window.onViolettaBarcodeResult && window.onViolettaBarcodeResult(${JSONObject.quote(value)})",
-                                    null
-                                )
+                                webView?.evaluateJavascript("window.onViolettaBarcodeResult && window.onViolettaBarcodeResult(${JSONObject.quote(barcode.rawValue)})", null)
                             }
-                            .addOnCanceledListener {
-                                webView?.evaluateJavascript("window.onViolettaBarcodeResult && window.onViolettaBarcodeResult(null)", null)
-                            }
-                            .addOnFailureListener {
-                                webView?.evaluateJavascript("window.onViolettaBarcodeResult && window.onViolettaBarcodeResult(null)", null)
-                            }
+                            .addOnCanceledListener { webView?.evaluateJavascript("window.onViolettaBarcodeResult && window.onViolettaBarcodeResult(null)", null) }
+                            .addOnFailureListener { webView?.evaluateJavascript("window.onViolettaBarcodeResult && window.onViolettaBarcodeResult(null)", null) }
                     }
                 }
             }, "ViolettaScanner")

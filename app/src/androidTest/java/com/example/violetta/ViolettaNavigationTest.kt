@@ -104,7 +104,7 @@ class ViolettaNavigationTest {
 
         evaluate("document.querySelector('[data-go=settings]').click()")
         assertEquals("settings", evaluate("document.querySelector('.screen.active').id"))
-        assertEquals("6", evaluate("document.querySelectorAll('#settings .settings-group').length"))
+        assertEquals("7", evaluate("document.querySelectorAll('#settings .settings-group').length"))
         evaluate("document.querySelector('[data-theme-choice=sober]').click()")
         assertEquals("true", evaluate("JSON.parse(localStorage.getItem('violetta.settings.v2')).appearance==='sober'"))
 
