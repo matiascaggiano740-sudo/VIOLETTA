@@ -3,6 +3,7 @@ package com.example.violetta
 import android.annotation.SuppressLint
 import android.graphics.Color as AndroidColor
 import android.net.Uri
+import android.content.Intent
 import android.os.Bundle
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -105,6 +106,24 @@ class MainActivity : ComponentActivity() {
             }, "ViolettaSecure")
             addJavascriptInterface(object {
                 @JavascriptInterface
+                fun openEmail(to: String, subject: String, body: String) {
+                    runOnUiThread {
+                        try {
+                            val intent = android.content.Intent(android.content.Intent.ACTION_SENDTO).apply {
+                                data = Uri.parse("mailto:")
+                                putExtra(android.content.Intent.EXTRA_EMAIL, arrayOf(to))
+                                putExtra(android.content.Intent.EXTRA_SUBJECT, subject)
+                                putExtra(android.content.Intent.EXTRA_TEXT, body)
+                            }
+                            startActivity(intent)
+                        } catch (_: Exception) {
+                            webView?.evaluateJavascript("window.onEmailComposerUnavailable && window.onEmailComposerUnavailable()", null)
+                        }
+                    }
+                }
+            }, "ViolettaEmail")
+            addJavascriptInterface(object {
+                @JavascriptInterface
                 fun scanBarcode() {
                     runOnUiThread {
                         val options = GmsBarcodeScannerOptions.Builder().build()
@@ -135,6 +154,10 @@ class MainActivity : ComponentActivity() {
                 }
 
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                    if(request.url.scheme=="mailto") {
+                        try { startActivity(android.content.Intent(android.content.Intent.ACTION_SENDTO,Uri.parse(request.url.toString()))) } catch (_: Exception) {}
+                        return true
+                    }
                     // The local app-assets origin is the only permitted page or navigation.
                     return request.url.scheme != "https" || request.url.host != "appassets.androidplatform.net" ||
                         request.url.path != "/assets/index.html"

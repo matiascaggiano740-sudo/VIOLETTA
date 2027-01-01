@@ -96,7 +96,9 @@ class ViolettaNavigationTest {
 
         evaluate("document.getElementById('tutorialToggle').click()")
         assertEquals("true", evaluate("document.getElementById('tutorialToggle').getAttribute('aria-expanded')"))
+        assertEquals("true", evaluate("!!document.querySelector('.tutorial-picker')"))
         assertEquals("6", evaluate("document.querySelectorAll('.tutorial-picker option').length"))
+        assertEquals("false", evaluate("document.getElementById('tutorialMenu').scrollWidth>window.innerWidth"))
         evaluate("document.querySelector('.tutorial-picker').value='1';document.querySelector('.tutorial-picker').dispatchEvent(new Event('change'))")
         assertEquals("true", evaluate("document.querySelector('.tutorial-picker')!==null"))
         evaluate("document.querySelector('.tutorial-picker').value='0';document.querySelector('.tutorial-picker').dispatchEvent(new Event('change'))")
@@ -111,6 +113,9 @@ class ViolettaNavigationTest {
 
         evaluate("document.querySelector('[data-go=settings]').click()")
         assertEquals("settings", evaluate("document.querySelector('.screen.active').id"))
+        evaluate("cloud.session={access_token:'test'};cloud.role='manager';cloud.tenant='test';applyRoleAccess()")
+        assertEquals("false", evaluate("document.querySelector('[data-go=settings]').classList.contains('hidden')"))
+        evaluate("cloud.session=null;cloud.role=null;cloud.tenant=null;applyRoleAccess()")
         assertEquals("7", evaluate("document.querySelectorAll('#settings .settings-group').length"))
         evaluate("document.querySelector('[data-theme-choice=sober]').click()")
         assertEquals("true", evaluate("JSON.parse(localStorage.getItem('violetta.settings.v2')).appearance==='sober'"))
@@ -119,7 +124,7 @@ class ViolettaNavigationTest {
         assertEquals("help", evaluate("document.querySelector('.screen.active').id"))
         assertEquals("false", evaluate("document.getElementById('supportDialog').classList.contains('hidden')"))
         evaluate("document.getElementById('supportDraftModal').value='consulta de prueba';document.getElementById('supportModalForm').dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}))")
-        assertEquals("true", evaluate("Array.from(document.querySelectorAll('.chat-bubble small')).some(x=>x.textContent.includes('no enviado'))"))
+        assertEquals("true", evaluate("document.getElementById('supportForm').querySelector('button').textContent.includes('Enviar')"))
 
         evaluate("document.querySelector('[data-go=cash]').click()")
         assertEquals("true", evaluate("!!document.getElementById('viewCloseHistory')"))
