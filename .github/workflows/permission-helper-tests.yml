@@ -1,17 +1,23 @@
-name: VIOLETTA permission helper tests
+name: VIOLETTA product permission and cost tests
 
 on:
   push:
     branches: [ main, master ]
     paths:
+      - 'app/src/main/assets/index.html'
       - 'supabase/migrations/20270101005400_product_permission_enforcement.sql'
       - 'supabase/migrations/20270101008300_require_active_member_for_permission_helper.sql'
+      - 'supabase/migrations/20270101008400_optional_manager_only_product_cost.sql'
+      - 'supabase/migrations/20270101008500_scope_product_costs_to_same_merchant.sql'
       - 'tests/sql/permission-helper.sql'
       - '.github/workflows/permission-helper-tests.yml'
   pull_request:
     paths:
+      - 'app/src/main/assets/index.html'
       - 'supabase/migrations/20270101005400_product_permission_enforcement.sql'
       - 'supabase/migrations/20270101008300_require_active_member_for_permission_helper.sql'
+      - 'supabase/migrations/20270101008400_optional_manager_only_product_cost.sql'
+      - 'supabase/migrations/20270101008500_scope_product_costs_to_same_merchant.sql'
       - 'tests/sql/permission-helper.sql'
       - '.github/workflows/permission-helper-tests.yml'
 
@@ -19,7 +25,7 @@ permissions:
   contents: read
 
 jobs:
-  permission-helper:
+  product-permissions:
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -37,7 +43,9 @@ jobs:
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
-      - name: Test permissions with real RPCs on disposable PostgreSQL
+      - name: Check embedded app JavaScript syntax
+        run: python3 -c "import re,pathlib; s=pathlib.Path('app/src/main/assets/index.html').read_text(); scripts=re.findall(r'<script(?:\\s[^>]*)?>(.*?)</script>',s,re.S); assert scripts, 'No inline script found'; pathlib.Path('/tmp/violetta-inline.js').write_text('\\n'.join(scripts))" && node --check /tmp/violetta-inline.js
+      - name: Test role permissions and optional product cost RPCs
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d violetta_test -v ON_ERROR_STOP=1 -f tests/sql/permission-helper.sql
