@@ -47,10 +47,10 @@ class ViolettaNavigationTest {
         // Sale flow: scanning a known code adds exactly one unit; unknown code offers manual creation.
         evaluate("document.querySelector('[data-go=sale]').click()")
         assertEquals("true", evaluate("!!document.getElementById('scanSaleCode')"))
-        evaluate("window.ViolettaScanner={scanBarcode:function(){}};document.getElementById('scanSaleCode').click();window.onViolettaBarcodeResult('7791234500012')")
+        evaluate("scanPurpose='sale';window.onViolettaBarcodeResult('7791234500012')")
         assertEquals("true", evaluate("document.getElementById('cart').textContent.includes('Café molido 250 g')"))
         assertEquals("true", evaluate("document.getElementById('saleScanMessage').textContent.includes('Agregado al carrito')"))
-        evaluate("document.getElementById('scanSaleCode').click();window.onViolettaBarcodeResult('7799988776657')")
+        evaluate("scanPurpose='sale';window.onViolettaBarcodeResult('7799988776657')")
         assertEquals("false", evaluate("document.getElementById('saleMissingProductDialog').classList.contains('hidden')"))
         evaluate("document.getElementById('saleCreateMissingProduct').click()")
         assertEquals("products", evaluate("document.querySelector('.screen.active').id"))
